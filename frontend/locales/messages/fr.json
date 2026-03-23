@@ -76,7 +76,10 @@
             "finished": "Raisonnement terminé",
             "inProgress": "Raisonnement en cours…"
         },
-        "revealButton": "Passer à la révélation des modèles"
+        "revealButton": "Passer à la révélation des modèles",
+        "webSearch": {
+            "label": "Résultats de recherche Web associés."
+        }
     },
     "closeModal": "Fermer la fenêtre modale",
     "components": {

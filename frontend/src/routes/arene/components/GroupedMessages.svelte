@@ -21,7 +21,7 @@
   style="--message-size: {userMessageSize}px;"
   {@attach scrollTo}
 >
-  <MessageUser bind:size={userMessageSize} message={round.user} />
+  <MessageUser id={`user-${round.index}`} bind:size={userMessageSize} message={round.user} />
 
   <div class="gap-10 md:grid-cols-2 md:gap-6 grid">
     {#if round.a && round.b && round.showMessages}
