@@ -15,13 +15,16 @@ from pydantic import (
     BaseModel,
     ConfigDict,
     Field,
+    FieldSerializationInfo,
     PlainSerializer,
     computed_field,
+    field_serializer,
     field_validator,
 )
 
 from backend.arena.captcha import verify_altcha_token
 from backend.arena.spam_detection import is_spam
+from backend.arena.web_search import merge_web_search_with_content
 from backend.config import (
     BLIND_MODE_INPUT_CHAR_LEN_LIMIT,
     DEFAULT_SELECTION_MODE,
@@ -72,6 +75,18 @@ class UserMessage(BaseMessage):
 
     role: Literal["user"] = "user"
     web_search_results: list[LinkupSearchTextResult] | None = None
+
+    @field_serializer("content", mode="plain")
+    def override_content(self, content: str, info: FieldSerializationInfo) -> str:
+        """
+        If "merge_web_search" in context, embeds web search results in content for litellm.
+        """
+        context = info.context if isinstance(info.context, dict) else {}
+
+        if self.web_search_results and context.get("merge_web_search"):
+            return merge_web_search_with_content(content, self.web_search_results)
+
+        return content
 
 
 class AssistantMessageMetadata(BaseModel):
@@ -166,7 +181,9 @@ class Conversation(BaseModel):
         return [
             cast(
                 LiteLLMMessage,
-                msg.model_dump(include={"role", "content"}),
+                msg.model_dump(
+                    include={"role", "content"}, context={"merge_web_search": True}
+                ),
             )
             for msg in self.messages
         ]
