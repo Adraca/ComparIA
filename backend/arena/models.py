@@ -10,6 +10,7 @@ from functools import cached_property
 from typing import Annotated, Literal, TypedDict, Union, cast, get_args
 from uuid import uuid4
 
+from linkup import LinkupSearchTextResult
 from pydantic import (
     BaseModel,
     ConfigDict,
@@ -70,6 +71,7 @@ class UserMessage(BaseMessage):
     """User input message."""
 
     role: Literal["user"] = "user"
+    web_search_results: list[LinkupSearchTextResult] | None = None
 
 
 class AssistantMessageMetadata(BaseModel):
