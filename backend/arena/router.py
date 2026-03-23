@@ -33,6 +33,7 @@ from backend.arena.session import (
     is_ratelimited,
 )
 from backend.arena.streaming import create_sse_response, stream_comparison_messages
+from backend.arena.web_search import search_web
 from backend.llms.data import get_llms_data
 from backend.utils.countries import CountryPortalAnno
 from backend.utils.user import get_ip, get_matomo_tracker_from_cookies
@@ -167,11 +168,18 @@ async def add_first_text(
     # Create new session
     session_hash = create_session()
 
+    web_search_results = None
+    if args.web_search:
+        web_search_results = await search_web(args.prompt_value)
+        if web_search_results:
+            logger.info("Web search returned context", extra={"request": request})
+
     # Initialize conversations using Pydantic models
     conversations = create_conversations(
         llm_id_a=model_a_id,
         llm_id_b=model_b_id,
         args=args,
+        web_search_results=web_search_results,
         session_hash=session_hash,
         country_portal=country_portal,
         ip=get_ip(request),

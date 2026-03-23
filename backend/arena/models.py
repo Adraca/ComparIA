@@ -300,13 +300,16 @@ def create_conversations(
     llm_id_a: str,
     llm_id_b: str,
     args: "AddFirstTextBody",
+    web_search_results: list[LinkupSearchTextResult] | None,
     session_hash: str,
     country_portal: CountryPortal,
     ip: str,
     visitor_id: str | None,
 ) -> Conversations:
     """Create paired conversations for arena comparison."""
-    user_msg = UserMessage(content=args.prompt_value)
+    user_msg = UserMessage(
+        content=args.prompt_value, web_search_results=web_search_results
+    )
     conv_a = create_conversation(llm_id_a, country_portal, user_msg)
     conv_b = create_conversation(llm_id_b, country_portal, user_msg)
 
