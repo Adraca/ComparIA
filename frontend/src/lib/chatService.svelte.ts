@@ -12,6 +12,7 @@ export interface APIModeAndPromptData {
   prompt_value: string
   mode: Mode
   custom_models_selection: string[]
+  web_search: boolean
 }
 
 export type ModeInfos = {

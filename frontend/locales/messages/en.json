@@ -46,6 +46,12 @@
         "title": "How can I help you today?",
         "errors": {
             "rateLimitCustomSelection": "Model selection is limited to ensure fair access for everyone. You can continue using random mode, or try again later."
+        },
+        "webSearch": {
+            "label": "Web search",
+            "enabled": "Web search enabled",
+            "disabled": "Web search disabled",
+            "tooltip": "Enable web search to let the models rely on online sources and cite more up-to-date information.<br><strong>Without web search</strong>, models answer based on what they learned during training (their training data). They can’t verify information online, so very recent or highly specific facts may be incomplete."
         }
     },
     "chatbot": {
