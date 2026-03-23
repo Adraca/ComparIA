@@ -7,7 +7,7 @@ Defines all data structures for:
 
 from datetime import datetime
 from functools import cached_property
-from typing import Annotated, Literal, TypedDict, Union, get_args
+from typing import Annotated, Literal, TypedDict, Union, cast, get_args
 from uuid import uuid4
 
 from pydantic import (
@@ -101,6 +101,15 @@ class AssistantMessage(BaseMessage):
 AnyMessage = SystemMessage | UserMessage | AssistantMessage
 
 
+class LiteLLMMessage(TypedDict):
+    """
+    Simple message to be sent to litellm
+    """
+
+    role: MessageRole
+    content: str
+
+
 # New Conversation model (runtime, single model)
 class Conversation(BaseModel):
     """
@@ -149,6 +158,16 @@ class Conversation(BaseModel):
             for msg in self.messages
             if isinstance(msg, AssistantMessage)
         )
+
+    @property
+    def messages_for_litellm(self) -> list[LiteLLMMessage]:
+        return [
+            cast(
+                LiteLLMMessage,
+                msg.model_dump(include={"role", "content"}),
+            )
+            for msg in self.messages
+        ]
 
     @property
     def reactions(self) -> list["ReactionData"]:

@@ -17,7 +17,7 @@ from backend.errors import ContextTooLongError
 if TYPE_CHECKING:
     from fastapi import Request
 
-    from backend.arena.models import AnyMessage
+    from backend.arena.models import LiteLLMMessage
     from backend.llms.models import Endpoint
 
 logger = logging.getLogger("languia")
@@ -77,7 +77,7 @@ class LLMResponse(TypedDict):
 def litellm_stream_iter(
     model_name: str,
     endpoint: "Endpoint",
-    messages: list["AnyMessage"],
+    messages: list["LiteLLMMessage"],
     temperature: float,
     max_new_tokens: int,
     request: Union["Request", None] = None,
@@ -146,7 +146,7 @@ def litellm_stream_iter(
         # max_retries can be added if needed
         "model": litellm_model_name,
         # Only pass supported message args 'role' and 'content'
-        "messages": [msg.model_dump(include={"role", "content"}) for msg in messages],
+        "messages": messages,
         "temperature": temperature,
         "max_tokens": max_new_tokens,
         "stream": True,  # Enable streaming for real-time responses

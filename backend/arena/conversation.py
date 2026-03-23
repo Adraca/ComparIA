@@ -140,7 +140,7 @@ async def bot_response_async(
             return
 
     # Capture messages to send to the API (before appending the empty assistant placeholder)
-    messages_for_api = list(state.messages)
+    messages_for_litellm = state.messages_for_litellm
 
     # Add new partial AssistantMessage to chat (for accumulating streamed response)
     metadata = AssistantMessageMetadata(generation_id="", bot=position)
@@ -156,7 +156,7 @@ async def bot_response_async(
     stream_iter = litellm_stream_iter(
         model_name=state.model_name,
         endpoint=state.llm.endpoint,
-        messages=messages_for_api,
+        messages=messages_for_litellm,
         temperature=temperature,
         max_new_tokens=max_new_tokens,
         request=request,
