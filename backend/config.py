@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     SENTRY_DSN: str | None = None
     SENTRY_ENVIRONMENT: str = "dev"
     SENTRY_SAMPLE_RATE: float = 0.2
+    LINKUP_API_KEY: str | None = None
     OPENROUTER_API_KEY: str | None = None
     GOOGLE_APPLICATION_CREDENTIALS: str | None = None
     VERTEXAI_LOCATION: str | None = None
