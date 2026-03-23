@@ -32,9 +32,18 @@ export type BotChoice = Bot | 'both_equal'
 export type LLMPos = 'a' | 'b'
 export type ChatStatus = 'pending' | 'error' | 'complete' | 'generating'
 
+export interface WebSearchResults {
+  type: 'text'
+  name: string
+  url: string
+  content: string
+  favicon: string
+}
+
 export interface UserMessage {
   role: 'user'
   content: string
+  web_search_results: WebSearchResults[] | null
   error: { round_index: number; pos: Bot; content: string } | null
 }
 export interface AssistantMessage {
