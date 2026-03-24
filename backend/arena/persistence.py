@@ -646,6 +646,8 @@ class ConversationMessageRecord(BaseModel):
 
     role: MessageRole
     content: str
+    # FIXME not very safe to allow None but would require to create a model for each message roles
+    user_content: Annotated[str | None, Field(exclude_if=is_not)] = None
     reasoning_content: Annotated[
         str | None, Field(validation_alias="reasoning", exclude_if=is_not)
     ] = None
