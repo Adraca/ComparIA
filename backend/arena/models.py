@@ -7,7 +7,7 @@ Defines all data structures for:
 
 from datetime import datetime
 from functools import cached_property
-from typing import Annotated, Literal, TypedDict, Union, cast, get_args
+from typing import Annotated, Any, Literal, TypedDict, Union, cast, get_args
 from uuid import uuid4
 
 from linkup import LinkupSearchTextResult
@@ -15,10 +15,8 @@ from pydantic import (
     BaseModel,
     ConfigDict,
     Field,
-    FieldSerializationInfo,
     PlainSerializer,
     computed_field,
-    field_serializer,
     field_validator,
 )
 
@@ -58,7 +56,6 @@ class BaseMessage(BaseModel):
     """
 
     role: MessageRole
-    content: str
 
     # use assignment validation since messages are updated gradually
     model_config = ConfigDict(validate_assignment=True)
@@ -68,6 +65,7 @@ class SystemMessage(BaseMessage):
     """System prompt message."""
 
     role: Literal["system"] = "system"
+    content: str
 
 
 class UserMessage(BaseMessage):
@@ -75,18 +73,17 @@ class UserMessage(BaseMessage):
 
     role: Literal["user"] = "user"
     web_search_results: list[LinkupSearchTextResult] | None = None
+    user_content: str
 
-    @field_serializer("content", mode="plain")
-    def override_content(self, content: str, info: FieldSerializationInfo) -> str:
-        """
-        If "merge_web_search" in context, embeds web search results in content for litellm.
-        """
-        context = info.context if isinstance(info.context, dict) else {}
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def content(self) -> str:
+        if self.web_search_results:
+            return merge_web_search_with_content(
+                self.user_content, self.web_search_results
+            )
 
-        if self.web_search_results and context.get("merge_web_search"):
-            return merge_web_search_with_content(content, self.web_search_results)
-
-        return content
+        return self.user_content
 
 
 class AssistantMessageMetadata(BaseModel):
@@ -181,9 +178,7 @@ class Conversation(BaseModel):
         return [
             cast(
                 LiteLLMMessage,
-                msg.model_dump(
-                    include={"role", "content"}, context={"merge_web_search": True}
-                ),
+                msg.model_dump(include={"role", "content"}),
             )
             for msg in self.messages
         ]
@@ -325,7 +320,7 @@ def create_conversations(
 ) -> Conversations:
     """Create paired conversations for arena comparison."""
     user_msg = UserMessage(
-        content=args.prompt_value, web_search_results=web_search_results
+        user_content=args.prompt_value, web_search_results=web_search_results
     )
     conv_a = create_conversation(llm_id_a, country_portal, user_msg)
     conv_b = create_conversation(llm_id_b, country_portal, user_msg)

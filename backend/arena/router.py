@@ -247,7 +247,7 @@ async def add_text(
     )
 
     # Add user message to both conversations
-    user_message = UserMessage(content=args.message)
+    user_message = UserMessage(user_content=args.message)
     conversations.conversation_a.messages.append(user_message)
     conversations.conversation_b.messages.append(user_message)
 
