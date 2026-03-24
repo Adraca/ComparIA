@@ -40,7 +40,7 @@
         </button>
       </h3>
       <div {id} class="fr-collapse m-0! p-0!">
-        <ul class=" mt-2! text-sm m-0! p-0! grid">
+        <ul class="mt-2! text-sm m-0! p-0! xl:grid-cols-2 grid">
           {#each message.web_search_results as search (search.url)}
             <li class="gap-3 flex items-center">
               <img aria-hidden="true" alt="" src={search.favicon} class="h-[14px] w-[14px]" />
