@@ -43,6 +43,7 @@ export interface WebSearchResults {
 export interface UserMessage {
   role: 'user'
   content: string
+  user_content: string
   web_search_results: WebSearchResults[] | null
   error: { round_index: number; pos: Bot; content: string } | null
 }
