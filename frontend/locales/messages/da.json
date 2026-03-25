@@ -46,6 +46,12 @@
         "title": "Hvordan kan jeg hjælpe dig i dag?",
         "errors": {
             "rateLimitCustomSelection": "Modelvalg er begrænset for at sikre fair adgang for alle. Du kan fortsætte med at bruge tilfældig tilstand eller prøve igen senere."
+        },
+        "webSearch": {
+            "label": "Websøgning",
+            "enabled": "Websøgning aktiveret",
+            "disabled": "Websøgning deaktiveret",
+            "tooltip": "Aktivér websøgning for at lade modellerne bruge onlinekilder og citere mere opdateret information.<br><strong>Uden websøgning</strong> svarer modellerne baseret på det, de lærte under træning (deres træningsdata). De kan ikke verificere information online, så meget nye eller meget specifikke fakta kan være ufuldstændige."
         }
     },
     "chatbot": {
@@ -70,7 +76,10 @@
             "finished": "Tænkning afsluttet",
             "inProgress": "Tænker…"
         },
-        "revealButton": "Afslør modellerne"
+        "revealButton": "Afslør modellerne",
+        "webSearch": {
+            "label": "Tilknyttede websøgeresultater."
+        }
     },
     "closeModal": "Luk pop op-vinduet",
     "components": {

@@ -46,6 +46,12 @@
         "title": "Hva kan jeg hjelpe deg med i dag?",
         "errors": {
             "rateLimitCustomSelection": "Modellvalg er begrenset for å sikre rettferdig tilgang for alle. Du kan fortsette å bruke tilfeldig modus, eller prøve igjen senere."
+        },
+        "webSearch": {
+            "label": "Nettsøk",
+            "enabled": "Nettsøk aktivert",
+            "disabled": "Nettsøk deaktivert",
+            "tooltip": "Aktiver nettsøk for å la modellene bruke nettkilder og sitere mer oppdatert informasjon.<br><strong>Uten nettsøk</strong> svarer modellene basert på det de lærte under trening (treningsdataene sine). De kan ikke verifisere informasjon på nettet, så svært nye eller svært spesifikke fakta kan være ufullstendige."
         }
     },
     "chatbot": {
@@ -70,7 +76,10 @@
             "finished": "Resonnement ferdig",
             "inProgress": "Resonnerer…"
         },
-        "revealButton": "Avslør modellene"
+        "revealButton": "Avslør modellene",
+        "webSearch": {
+            "label": "Tilknyttede nettsøkresultater."
+        }
     },
     "closeModal": "Lukk popup-vinduet",
     "components": {
