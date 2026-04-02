@@ -1,8 +1,8 @@
 services:
   frontend-fr:
     build:
-      context: ../frontend
-      dockerfile: ../docker/Dockerfile.front
+      context: ../../../frontend
+      dockerfile: ../devops/docker/Dockerfile.front
     depends_on:
       - backend-fr
     environment:
@@ -12,14 +12,14 @@ services:
       - "3001:3000"
 
   backend-fr:
-    env_file: ../.env.fr
+    env_file: .env.fr
     environment:
       LOGDIR: /data
       COMPARIA_DB_URI: "${COMPARIA_DB_URI_FR:-postgresql://postgres:postgres@postgres-fr:5432/comparia_fr}"
       COMPARIA_REDIS_HOST: redis-fr
     build:
-      context: ..
-      dockerfile: docker/Dockerfile
+      context: ../../..
+      dockerfile: devops/docker/Dockerfile
     ports:
       - "8001:80"
     depends_on:
@@ -34,7 +34,7 @@ services:
       POSTGRES_DB: comparia_fr
     volumes:
       - db-data-fr:/var/lib/postgresql/data
-      - ./data/init-db.sql:/docker-entrypoint-initdb.d/init.sql
+      - ../../docker/db-init/init-db.sql:/docker-entrypoint-initdb.d/init.sql
     ports:
       - "127.0.0.1:5433:5432"
 

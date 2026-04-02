@@ -3,8 +3,8 @@
 services:
   frontend:
     build:
-      context: ../frontend
-      dockerfile: ../docker/Dockerfile.front
+      context: ../../frontend
+      dockerfile: ../devops/docker/Dockerfile.front
     depends_on:
       - backend
     environment:
@@ -17,20 +17,20 @@ services:
       - "3000:3000"
     # Dev config
     # volumes:
-    #   - ../frontend:/app
+    #   - ../../frontend:/app
     #   - /app/node_modules # Exclude node_modules from host mount
     # command: ["node", "build"]
 
   backend:
-    env_file: ../.env
+    env_file: ../../.env
     environment:
       LOGDIR: /data
       # LANGUIA_CONTROLLER_URL: "http://languia-controller:21001"
       COMPARIA_DB_URI: "postgresql://postgres:postgres@postgres:5432/languia"
       COMPARIA_REDIS_HOST: redis
     build:
-      context: ..
-      dockerfile: docker/Dockerfile
+      context: ../..
+      dockerfile: devops/docker/Dockerfile
       # args:
       #   GIT_COMMIT: ${GIT_COMMIT:-}
       #   PUBLIC_API_URL: ${PUBLIC_API_URL:-}
@@ -40,9 +40,8 @@ services:
     ports:
       - "8001:80"
     # volumes:
-    #   - ../data:/data
     #   # Dev config - mount everything except .venv
-    #   - ../:/app
+    #   - ../../:/app
     #   - /app/.venv # Exclude .venv from host mount (use container's .venv)
     command:
       [
