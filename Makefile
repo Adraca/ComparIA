@@ -35,25 +35,25 @@ install-frontend: ## Install npm frontend dependencies
 	cd frontend && $(NPM) install || npm install --legacy-peer-deps
 
 # generate the file to init db in postgres docker
-db-generate-init: ## Generate devops/docker/db-init/init-db.sql from schema files
-	@bash devops/docker/generate-init-db.sh
+db-generate-init: ## Generate devops/db-init/init-db.sql from schema files
+	@bash devops/db-init/generate-init-db.sh
 
 ## Launch and init Postgres database using docker compose
 db:
 	@$(MAKE) db-generate-init
 	@echo "Starting PostgreSQL database..."
-	docker compose -f devops/docker/docker-compose.yml up postgres -d
+	docker compose -f devops/instances/db-redis/docker-compose.yml up postgres -d
 
 ## Launch and init Postgres database with production data from a backup (result of pg_dump -Fc made with postgres 16)
-# put a prd-backup.dump file in docker folder before launching this
+# put a prd-backup.dump file in devops/docker/ before launching this
 # once the container has correctly loaded, the pg_restore log says : Backup restoration completed successfully!
 db-prd-local:
 	@echo "Starting PostgreSQL database with prd dump init..."
-	docker compose -f devops/docker/db-prd-local.compose.yml up | grep -E 'pg_restore|successfully'
+	docker compose -f devops/instances/db-redis/db-prd-local.compose.yml up | grep -E 'pg_restore|successfully'
 
 redis: ## Launch Redis using docker compose
 	@echo "Starting Redis..."
-	docker compose -f devops/docker/docker-compose.yml up redis -d
+	docker compose -f devops/instances/db-redis/docker-compose.yml up redis -d
 
 up-fr: ## Launch FR instance (frontend + backend + postgres + redis)
 	@$(MAKE) db-generate-init
@@ -87,22 +87,11 @@ dataset-export-fr: ## Export FR datasets to HuggingFace (requires HF_PUSH_DATASE
 	fi
 	$(UV) run python -m utils.dataset.run fr
 
-docker-app-up: ## Launch full app in Docker (frontend + backend + infra)
-	@$(MAKE) db-generate-init
-	@echo "Starting full app with Docker..."
-	docker compose -f devops/docker/docker-compose.yml -f devops/docker/app.compose.override.yml up -d --build
-
-docker-app-down: ## Stop only app services (frontend + backend), keep infra
-	@echo "Stopping app services..."
-	docker compose -f devops/docker/docker-compose.yml -f devops/docker/app.compose.override.yml rm -sf frontend backend
-
-docker-app-logs: ## Show logs for frontend and backend containers
-	docker compose -f devops/docker/docker-compose.yml -f devops/docker/app.compose.override.yml logs -f frontend backend
 
 dev-full: ## Launch backend and frontend with Postgres and Redis (Ctrl+C to stop)
 	@echo "Launching compar:IA with Postgres and Redis..."
 	@echo "Starting Redis..."
-	@docker compose -f devops/docker/docker-compose.yml up redis -d || echo "Redis already running or failed to start"
+	@docker compose -f devops/instances/db-redis/docker-compose.yml up redis -d || echo "Redis already running or failed to start"
 	@$(MAKE) db
 	@echo "Backend: http://localhost:$(BACKEND_PORT)"
 	@echo "Frontend: http://localhost:$(FRONTEND_PORT)"
@@ -163,7 +152,7 @@ i18n-build-news: ## generate news files
 
 dev-full-reset-data:
 	@echo "Removing docker dev data (volumes)..."
-	@docker compose -f devops/docker/docker-compose.yml down -v
+	@docker compose -f devops/instances/db-redis/docker-compose.yml down -v
 	@$(MAKE) dev-full
 
 # Models utilities
