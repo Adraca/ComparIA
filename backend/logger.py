@@ -9,6 +9,11 @@ from typing import Any
 import psycopg2
 from fastapi import Request
 from logging_loki import LokiHandler as BaseLokiHandler
+from psycopg2 import sql
+from rich.logging import RichHandler
+
+from backend.config import settings
+from backend.utils.user import get_ip
 
 
 class LokiHandler(BaseLokiHandler):
@@ -20,11 +25,6 @@ class LokiHandler(BaseLokiHandler):
 
     def handleError(self, record: logging.LogRecord) -> None:
         pass
-from psycopg2 import sql
-from rich.logging import RichHandler
-
-from backend.config import settings
-from backend.utils.user import get_ip
 
 
 class JSONFormatter(logging.Formatter):
@@ -117,10 +117,12 @@ class PostgresHandler(logging.Handler):
                 with self.connection.cursor() as cursor:
                     # del(record.__dict__["request"])
 
-                    insert_statement = sql.SQL("""
+                    insert_statement = sql.SQL(
+                        """
                         INSERT INTO logs (time, level, message, query_params, path_params, session_hash, extra)
                         VALUES (%(time)s, %(level)s, %(message)s, %(query_params)s, %(path_params)s, %(session_hash)s, %(extra)s)
-                    """)
+                    """
+                    )
                     values = {
                         "time": record.asctime,
                         "level": record.levelname,
@@ -232,7 +234,10 @@ def configure_logger() -> logging.Logger:
         try:
             loki_handler = LokiHandler(
                 url=f"{custom_logger_url}/loki/api/v1/push",
-                tags={"app": "comparia-backend", "environment": os.getenv("ENVIR", "dev")},
+                tags={
+                    "app": "comparia-backend",
+                    "environment": os.getenv("ENVIR", "dev"),
+                },
                 version="1",
             )
             logger.addHandler(loki_handler)
