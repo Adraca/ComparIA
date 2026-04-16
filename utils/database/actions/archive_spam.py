@@ -10,9 +10,6 @@ from utils.utils import db_connection
 
 from ..utils import TABLE_NAMES, archive
 
-if TYPE_CHECKING:
-    pass
-
 logger = logging.getLogger("comparia.db")
 
 QUERY = """
